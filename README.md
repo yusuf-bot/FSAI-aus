@@ -31,6 +31,7 @@ FSAI/
     │   ├── geometry.py             # Shared 2D geometry helpers
     │   ├── control.py              # Python copy of controller (for offline sims)
     │   ├── follow.py               # 2D kinematic bicycle simulator
+    │   ├── sim2d.py               # Live 2D sim: lap 1 centreline, lap 2 racing line, FOV, steering/throttle
     │   ├── stress_test.py          # Faulty/noisy camera stress test (18 runs)
     │   └── test_missions.py        # All-event offline regression suite
     ├── fsai_control/               # C++ ROS 2 controller package
@@ -72,6 +73,7 @@ cd src/fsai_planning
 python3 test_missions.py                              # All 4 events across tracks
 python3 stress_test.py ../../tracks/small_track.csv   # 18 noisy-camera 3-lap runs
 python3 follow.py ../../tracks/small_track.csv --racing
+python3 sim2d.py ../../tracks/small_track.csv        # live 2D sim (add --no-window --video out.mp4 to record)
 python3 racing_line.py ../../tracks/small_track.csv
 python3 centerline.py ../../tracks/small_track.csv --lap1
 ```
