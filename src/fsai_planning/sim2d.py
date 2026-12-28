@@ -37,7 +37,8 @@ from planner import REAR_AXLE, Planner
 
 DT = 0.02           # s per physics step (same as stress_test.py)
 CAMERA_EVERY = 5    # planner runs at 10 Hz
-FRAME_EVERY = 2     # one frame every 0.04 s -> 25 fps
+FRAME_EVERY = 2     # video: one frame every 0.04 s -> 25 fps
+WINDOW_EVERY = 3    # window: one frame every 0.06 s -> ~16.7 fps (keeps up with real time)
 FPS = 25
 DEFAULT_RANGE = 30.0   # m the camera sees (stress_test.py uses the stricter 15 m)
 DEFAULT_FOV = 120.0    # degrees total (stress_test.py uses the stricter 110 deg)
@@ -471,7 +472,8 @@ def main():
         stopped = finished and car.speed < 0.05
         left = tree.query(car.position)[0] > 8
 
-        frame_due = step % FRAME_EVERY == 0 or stopped or left
+        frame_every = FRAME_EVERY if video is not None else WINDOW_EVERY
+        frame_due = step % frame_every == 0 or stopped or left
         if need_render and frame_due:
             world_path = centre + path @ rotation(car.heading).T if path is not None else None
             last_img = canvas.render({
