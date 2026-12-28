@@ -165,7 +165,7 @@ def advance_index(route, index, position, loop):
 
 
 class Planner:
-    def __init__(self, mission="trackdrive", laps=None, lap_speed=None, max_speed=6.0,
+    def __init__(self, mission="trackdrive", laps=None, lap_speed=None, max_speed=None,
                  use_racing_line=True):
         defaults = MISSIONS[mission]
         self.mission = mission
@@ -327,7 +327,9 @@ class Planner:
 
         centre = resample(smooth(ordered, closed=True))
         line = racing_line(centre, np.vstack([blue, yellow]))
-        speeds = np.minimum(speed_profile(line), self.max_speed)
+        speeds = speed_profile(line)
+        if self.max_speed is not None:
+            speeds = np.minimum(speeds, self.max_speed)
         self.race, self.race_speeds = densify(line, speeds)
         self.index = int(np.linalg.norm(self.race - position, axis=1).argmin())
         self.messages.append("switching to the racing line")

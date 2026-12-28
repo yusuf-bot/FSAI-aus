@@ -6,7 +6,7 @@ The C++ node in ws/src/fsai_control follows the path.
 Parameters:
   mission    trackdrive (default), autocross, acceleration or skidpad
   laps       0 means the mission's normal number
-  max_speed  6.0 m/s on the racing line
+  max_speed  0.0 means uncapped (use racing_line speed_profile physics limits)
   racing     true
 """
 from collections import deque
@@ -36,7 +36,7 @@ class PlannerNode(Node):
         # Settings, which can be overridden on the command line
         mission = self.declare_parameter("mission", "trackdrive").value
         laps = self.declare_parameter("laps", 0).value or None
-        max_speed = self.declare_parameter("max_speed", 6.0).value
+        max_speed = self.declare_parameter("max_speed", 0.0).value or None
         racing = self.declare_parameter("racing", True).value
         self.planner = Planner(mission=mission, laps=laps, max_speed=max_speed,
                                use_racing_line=racing)
