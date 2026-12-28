@@ -42,8 +42,8 @@ if ! simulator_ready; then
 fi
 
 echo "Starting the controller (C++) and planner (Python). Ctrl+C to stop."
-setsid ros2 run fsai_control controller_node &
+setsid ros2 run fsai_control controller_node --ros-args -p use_sim_time:=true &
 pids+=($!)
-setsid python3 /planning/planner_node.py --ros-args -p mission:="$MISSION" -p laps:="$LAPS" &
+setsid python3 /planning/planner_node.py --ros-args -p use_sim_time:=true -p mission:="$MISSION" -p laps:="$LAPS" &
 pids+=($!)
 wait "${pids[-1]}"

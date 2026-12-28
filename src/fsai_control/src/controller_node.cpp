@@ -29,7 +29,9 @@ class Controller : public rclcpp::Node {
     state_sub_ = create_subscription<eufs_msgs::msg::CarState>(
         "/ground_truth/state", rclcpp::SensorDataQoS(),
         [this](eufs_msgs::msg::CarState::SharedPtr msg) { speed_ = msg->twist.twist.linear.x; });
-    timer_ = create_wall_timer(50ms, [this]() { control(); });
+    // Use the node's clock (sim time in Gazebo, wall time on the real car) so DelayCompensator
+    // and PID dt stay accurate even when the simulator runs slower than real time.
+    timer_ = rclcpp::create_timer(this, get_clock(), 50ms, [this]() { control(); });
   }
 
  private:
@@ -40,13 +42,14 @@ class Controller : public rclcpp::Node {
       path_.push_back({pose.pose.position.x, pose.pose.position.y});
       speeds_.push_back(pose.pose.position.z);  // z carries the target speed
     }
-    path_time_ = std::chrono::steady_clock::now();
+    path_time_ = get_clock()->now();
+    has_path_ = true;
   }
 
-  // Runs every kDt seconds.
+  // Runs every kDt seconds (in the node's clock).
   void control() {
     DriveCommand command;
-    const bool stale = std::chrono::steady_clock::now() - path_time_ > 1s;
+    const bool stale = !has_path_ || (get_clock()->now() - path_time_).seconds() > 1.0;
     if (path_.empty() || stale) {
       command.drive.acceleration = kStopBrake;  // no recent path: brake
     } else {
@@ -75,7 +78,8 @@ class Controller : public rclcpp::Node {
   rclcpp::TimerBase::SharedPtr timer_;
   std::vector<fsai::Point> path_;
   std::vector<double> speeds_;
-  std::chrono::steady_clock::time_point path_time_{};
+  rclcpp::Time path_time_{0, 0, RCL_ROS_TIME};
+  bool has_path_ = false;
   double speed_ = 0.0;
   fsai::SpeedPid pid_;
   fsai::DelayCompensator delay_{kDt};

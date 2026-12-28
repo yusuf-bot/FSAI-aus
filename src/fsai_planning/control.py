@@ -20,8 +20,8 @@ STEER_RATE = 1.04  # rad/s the steering can turn
 
 
 def lookahead(speed):
-    """Look further ahead when going faster."""
-    return float(np.clip(1.5 + 0.15 * speed, 1.5, 7.0))
+    """Look further ahead when going faster (grows with v^2 to stay stable at high speed)."""
+    return float(np.clip(1.2 + 0.1 * speed * speed, 1.8, 7.0))
 
 
 def pure_pursuit(position, heading, path, distance):
